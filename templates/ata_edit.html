@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <h2 class="mb-1">📝 Editar ATA {{ ata.numero }}/{{ ata.ano }}</h2>
+    <div class="text-secondary">{{ ata.tipo }} • {{ ata.data.strftime("%d/%m/%Y") }} • {{ ata.local }}</div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-outline-light" href="/gestao/painel">⬅️ Voltar</a>
+    <a class="btn btn-outline-info" href="/api/atas/{{ ata.id }}/pdf" target="_blank">📄 PDF</a>
+    {% if ata.status != "fechada" %}
+    <button class="btn btn-warning" id="btnFechar">✅ Fechar ATA</button>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card rounded-4 shadow-sm">
+      <div class="card-body">
+        <h5 class="fw-bold">Conteúdo</h5>
+
+        {% if ata.status == "fechada" %}
+        <div class="alert alert-warning">Esta ATA está <b>fechada</b>. Para manter validade, edição foi bloqueada.</div>
+        {% endif %}
+
+        <form id="formAta" class="vstack gap-2">
+          <div>
+            <label class="form-label">Pauta</label>
+            <textarea class="form-control" name="pauta" rows="3" {% if ata.status=="fechada" %}disabled{% endif %}>{{ ata.pauta or "" }}</textarea>
+          </div>
+          <div>
+            <label class="form-label">Relato (o que foi discutido)</label>
+            <textarea class="form-control" name="relato" rows="8" {% if ata.status=="fechada" %}disabled{% endif %}>{{ ata.relato or "" }}</textarea>
+          </div>
+          <div>
+            <label class="form-label">Deliberações / Encaminhamentos (texto)</label>
+            <textarea class="form-control" name="deliberacoes" rows="5" {% if ata.status=="fechada" %}disabled{% endif %}>{{ ata.deliberacoes or "" }}</textarea>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit" {% if ata.status=="fechada" %}disabled{% endif %}>Salvar</button>
+            <div id="msg" class="alert d-none mb-0 py-2 flex-grow-1" role="alert"></div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card rounded-4 shadow-sm mt-3">
+      <div class="card-body">
+        <h5 class="fw-bold">Encaminhamentos (com responsável e prazo)</h5>
+
+        <form id="formEnc" class="row g-2 align-items-end">
+          <div class="col-lg-6">
+            <label class="form-label">Descrição</label>
+            <input class="form-control" name="descricao" placeholder="Ex.: Fazer contato com responsáveis..." {% if ata.status=="fechada" %}disabled{% endif %} required>
+          </div>
+          <div class="col-lg-3">
+            <label class="form-label">Responsável</label>
+            <input class="form-control" name="responsavel" placeholder="Nome" {% if ata.status=="fechada" %}disabled{% endif %} required>
+          </div>
+          <div class="col-lg-3">
+            <label class="form-label">Prazo</label>
+            <input class="form-control" type="date" name="prazo" {% if ata.status=="fechada" %}disabled{% endif %} required>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-outline-primary" type="submit" {% if ata.status=="fechada" %}disabled{% endif %}>Adicionar</button>
+          </div>
+        </form>
+
+        <div class="table-responsive mt-3">
+          <table class="table table-hover align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>Descrição</th>
+                <th>Responsável</th>
+                <th>Prazo</th>
+                <th>Status</th>
+                <th style="width:90px"></th>
+              </tr>
+            </thead>
+            <tbody id="tbodyEnc"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card rounded-4 shadow-sm">
+      <div class="card-body">
+        <h5 class="fw-bold">Participantes</h5>
+
+        <form id="formPart" class="row g-2 align-items-end">
+          <div class="col-7">
+            <label class="form-label">Nome</label>
+            <input class="form-control" name="nome" placeholder="Professor(a)..." {% if ata.status=="fechada" %}disabled{% endif %} required>
+          </div>
+          <div class="col-5">
+            <label class="form-label">Função</label>
+            <input class="form-control" name="funcao" placeholder="Docente / CGPG..." {% if ata.status=="fechada" %}disabled{% endif %}>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-outline-primary" type="submit" {% if ata.status=="fechada" %}disabled{% endif %}>Adicionar participante</button>
+          </div>
+        </form>
+
+        <div class="table-responsive mt-3">
+          <table class="table table-hover align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>Nome</th>
+                <th>Presença</th>
+                <th>Assinatura</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyPart"></tbody>
+          </table>
+        </div>
+
+        <div class="small text-secondary">
+          Cada participante tem um <b>link único de assinatura</b>. Clique em “Copiar link”.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.ATA_ID = {{ ata.id }};
+  window.ATA_STATUS = "{{ ata.status }}";
+</script>
+<script src="{{ url_for('static', filename='js/ata.js') }}"></script>
+{% endblock %}

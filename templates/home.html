@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 align-items-stretch">
+  <div class="col-lg-7">
+    <div class="card rounded-4 shadow-sm h-100">
+      <div class="card-body p-4">
+        <h2 class="fw-bold mb-2">Sistema de ATA Digital (Escola PEI)</h2>
+        <p class="text-secondary mb-3">
+          Registre reuniões (ATPC, Conselho, Gestão, Responsáveis), crie encaminhamentos, controle presença e assine por link individual.
+        </p>
+
+        <div class="vstack gap-2">
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary btn-lg" href="/gestao">🔒 Entrar (Gestão)</a>
+            <a class="btn btn-outline-light btn-lg" href="/ajuda">📌 Como usar</a>
+          </div>
+
+          <div class="small text-secondary mt-2">
+            Professores assinam por um link único (token), sem precisar acessar o painel da gestão.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card rounded-4 shadow-sm h-100">
+      <div class="card-body p-4">
+        <h5 class="fw-bold">O que gera</h5>
+        <ul class="text-secondary mb-0">
+          <li>Numeração automática (ex.: ATA 001/2026)</li>
+          <li>Encaminhamentos com responsável e prazo</li>
+          <li>Lista de participantes e assinaturas</li>
+          <li>PDF oficial da ATA (Gestão)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

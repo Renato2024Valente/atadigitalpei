@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h2 class="mb-0">📋 Painel de Atas</h2>
+  <div class="d-flex gap-2 flex-wrap">
+    <button class="btn btn-primary" id="btnNova">➕ Nova ATA</button>
+  </div>
+</div>
+
+<div class="card rounded-4 shadow-sm">
+  <div class="card-body">
+    <div id="msg" class="alert d-none" role="alert"></div>
+
+    <div class="table-responsive">
+      <table class="table align-middle table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>Nº</th>
+            <th>Tipo</th>
+            <th>Data</th>
+            <th>Local</th>
+            <th>Status</th>
+            <th style="width:220px">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nova ATA -->
+<div class="modal fade" id="modalNova" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Nova ATA</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formNova" class="vstack gap-2">
+          <div>
+            <label class="form-label">Tipo</label>
+            <select class="form-select" name="tipo" required>
+              <option value="ATPC">ATPC</option>
+              <option value="Conselho de Classe">Conselho de Classe</option>
+              <option value="Reunião de Gestão">Reunião de Gestão</option>
+              <option value="Reunião com Responsáveis">Reunião com Responsáveis</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label">Data</label>
+              <input class="form-control" type="date" name="data" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Local</label>
+              <input class="form-control" name="local" placeholder="Sala / Auditório" required>
+            </div>
+          </div>
+          <button class="btn btn-primary mt-2" type="submit">Criar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/painel.js') }}"></script>
+{% endblock %}

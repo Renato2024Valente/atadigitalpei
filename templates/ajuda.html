@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card rounded-4 shadow-sm">
+  <div class="card-body p-4">
+    <h3 class="fw-bold">📌 Como usar</h3>
+
+    <ol class="text-secondary">
+      <li><b>Gestão</b> entra em <span class="code">/gestao</span> com a senha.</li>
+      <li>No <b>Painel</b>, cria uma nova ATA e preenche os campos.</li>
+      <li>Adiciona participantes. O sistema gera um <b>link de assinatura</b> para cada participante.</li>
+      <li>O professor abre o link, marca presença e assina com observações (se quiser).</li>
+      <li>Gestão pode fechar a ata e gerar o <b>PDF</b>.</li>
+    </ol>
+
+    <div class="alert alert-info mb-0">
+      Dica: no Render, configure <b>ADMIN_PASSWORD</b> e <b>SECRET_KEY</b> em Environment.
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+    <div class="card rounded-4 shadow-sm">
+      <div class="card-body p-4">
+        <h3 class="fw-bold mb-2">🔒 Login da Gestão</h3>
+        <p class="text-secondary mb-3">Digite a senha para acessar o painel de atas.</p>
+
+        <form id="formLogin" class="vstack gap-2">
+          <div>
+            <label class="form-label">Senha</label>
+            <input class="form-control" type="password" id="senha" placeholder="ADMIN_PASSWORD" required>
+          </div>
+
+          <button class="btn btn-primary mt-2" type="submit">Entrar</button>
+          <div id="msg" class="alert d-none mt-3 mb-0" role="alert"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function(){
+  const form = document.getElementById("formLogin");
+  const senha = document.getElementById("senha");
+  const msg = document.getElementById("msg");
+
+  function show(kind, text){
+    msg.classList.remove("d-none","alert-success","alert-danger","alert-warning","alert-info");
+    msg.classList.add("alert", `alert-${kind}`);
+    msg.textContent = text;
+  }
+
+  form.addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const pw = (senha.value || "").trim();
+    if(!pw) return;
+
+    try{
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({password: pw})
+      });
+      const data = await res.json();
+      if(!data.ok){
+        show("danger", data.error || "Senha incorreta.");
+        return;
+      }
+      window.location.href = "/gestao/painel";
+    }catch(err){
+      show("danger", "Falha de conexão com o servidor.");
+    }
+  });
+})();
+</script>
+{% endblock %}

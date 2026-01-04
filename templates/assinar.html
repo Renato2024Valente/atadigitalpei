@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card rounded-4 shadow-sm">
+  <div class="card-body p-4">
+    <h2 class="fw-bold mb-1">📝 Assinatura de ATA</h2>
+    <div class="text-secondary mb-3">
+      ATA {{ ata.numero }}/{{ ata.ano }} • {{ ata.tipo }} • {{ ata.data.strftime("%d/%m/%Y") }} • {{ ata.local }}
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="card rounded-4">
+          <div class="card-body">
+            <h5 class="fw-bold">Pauta</h5>
+            <pre class="mb-0 text-secondary">{{ ata.pauta or "—" }}</pre>
+          </div>
+        </div>
+
+        <div class="card rounded-4 mt-3">
+          <div class="card-body">
+            <h5 class="fw-bold">Relato</h5>
+            <pre class="mb-0 text-secondary">{{ ata.relato or "—" }}</pre>
+          </div>
+        </div>
+
+        <div class="card rounded-4 mt-3">
+          <div class="card-body">
+            <h5 class="fw-bold">Deliberações / Encaminhamentos</h5>
+            <pre class="mb-0 text-secondary">{{ ata.deliberacoes or "—" }}</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card rounded-4">
+          <div class="card-body">
+            <h5 class="fw-bold">Assinar</h5>
+
+            {% if vinculo.assinou %}
+              <div class="alert alert-success">
+                ✅ Já assinado por <b>{{ vinculo.assinatura_nome }}</b> em {{ vinculo.assinado_em.strftime("%d/%m/%Y %H:%M") }}.
+              </div>
+            {% else %}
+              <form id="formAssinar" class="vstack gap-2">
+                <div>
+                  <label class="form-label">Seu nome (assinatura)</label>
+                  <input class="form-control" name="assinatura_nome" value="{{ vinculo.nome }}" required>
+                </div>
+
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="chkPresente" checked>
+                  <label class="form-check-label" for="chkPresente">Estou presente</label>
+                </div>
+
+                <div>
+                  <label class="form-label">Resultado / Observações (opcional)</label>
+                  <textarea class="form-control" name="observacoes" rows="4" placeholder="Ex.: Sem sucesso — não atende telefone"></textarea>
+                </div>
+
+                <button class="btn btn-primary mt-2" type="submit">Assinar ATA</button>
+                <div id="msg" class="alert d-none mb-0" role="alert"></div>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="small text-secondary mt-3">
+          Este link é pessoal. Não compartilhe com outras pessoas.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function(){
+  const form = document.getElementById("formAssinar");
+  if(!form) return;
+
+  const msg = document.getElementById("msg");
+  const chkPresente = document.getElementById("chkPresente");
+
+  function show(kind, text){
+    msg.classList.remove("d-none","alert-success","alert-danger","alert-warning","alert-info");
+    msg.classList.add("alert", `alert-${kind}`);
+    msg.textContent = text;
+  }
+
+  form.addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const fd = new FormData(form);
+    const payload = Object.fromEntries(fd.entries());
+    payload.presente = !!chkPresente.checked;
+
+    try{
+      const res = await fetch("/api/assinar/{{ vinculo.token }}", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if(!data.ok){
+        show("danger", data.error || "Erro ao assinar.");
+        return;
+      }
+      show("success", "Assinado com sucesso! Atualizando...");
+      setTimeout(()=>window.location.reload(), 800);
+    }catch(err){
+      show("danger", "Falha de conexão.");
+    }
+  });
+})();
+</script>
+{% endblock %}
